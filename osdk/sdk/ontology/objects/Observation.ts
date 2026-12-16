@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { EvidenceRecord } from './EvidenceRecord.js';
 import type { FusionCase } from './FusionCase.js';
-import type { Alert } from './Alert.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,41 @@ import type {
 
 export namespace Observation {
   export type PropertyKeys =
-    | 'analyticLens'
-    | 'caseId'
+    | 'canonicalTargetId'
+    | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'geospatialLatitude'
+    | 'geospatialLongitude'
     | 'governanceStatus'
-    | 'isActionable'
-    | 'observationId'
+    | 'isCorroborated'
+    | 'observationText'
     | 'observedAt'
-    | 'score'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly alerts: Alert.ObjectSet;
-    readonly case: $SingleLinkAccessor<FusionCase>;
+    readonly evidenceRecord: $SingleLinkAccessor<EvidenceRecord>;
+    readonly fusionCases: FusionCase.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnalyticLens'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly analyticLens: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'ConfidenceScore'
      */
-    readonly caseId: $PropType['string'] | undefined;
+    readonly confidenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +68,27 @@ export namespace Observation {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GeospatialLatitude'
+     */
+    readonly geospatialLatitude: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GeospatialLongitude'
+     */
+    readonly geospatialLongitude: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +98,15 @@ export namespace Observation {
     /**
      *   property status: active
      *
-     *   display name: 'IsActionable'
+     *   display name: 'IsCorroborated'
      */
-    readonly isActionable: $PropType['boolean'] | undefined;
+    readonly isCorroborated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
+     *   display name: 'ObservationText'
      */
-    readonly observationId: $PropType['string'];
+    readonly observationText: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +116,15 @@ export namespace Observation {
     /**
      *   property status: active
      *
-     *   display name: 'Score'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly score: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +158,16 @@ export interface Observation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Observation';
-  primaryKeyApiName: 'observationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Observation.ObjectSet;
     props: Observation.Props;
     linksType: Observation.Links;
     strictProps: Observation.StrictProps;
-    requiredProps: 'observationId';
+    requiredProps: 'entityId';
     apiName: 'Observation';
-    description: 'A single observation derived from evidence within a fusion case, scored and projected for analysis.';
+    description: 'A single observation derived from evidence, representing a discrete factual finding within the intelligence graph.';
     displayName: 'Observation';
     icon: {
       type: 'blueprint';
@@ -148,31 +176,31 @@ export interface Observation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      alerts: $ObjectMetadata.Link<Alert, true>;
-      case: $ObjectMetadata.Link<FusionCase, false>;
+      evidenceRecord: $ObjectMetadata.Link<EvidenceRecord, false>;
+      fusionCases: $ObjectMetadata.Link<FusionCase, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'observationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AnalyticLens'
+       *   display name: 'CanonicalTargetId'
        */
-      analyticLens: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'ConfidenceScore'
        */
-      caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,9 +216,27 @@ export interface Observation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GeospatialLatitude'
+       */
+      geospatialLatitude: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GeospatialLongitude'
+       */
+      geospatialLongitude: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +246,15 @@ export interface Observation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActionable'
+       *   display name: 'IsCorroborated'
        */
-      isActionable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCorroborated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
+       *   display name: 'ObservationText'
        */
-      observationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      observationText: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +264,15 @@ export interface Observation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Score'
+       *   display name: 'OntologyVerificationState'
        */
-      score: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +288,7 @@ export interface Observation extends $ObjectTypeDefinition {
     };
     rid: 'ri.Observation';
     status: 'ACTIVE';
-    titleProperty: 'observationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +298,7 @@ export const Observation = {
   type: 'object',
   apiName: 'Observation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'observationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Observation',

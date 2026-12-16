@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace acknowledgeAlert {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    alertId: {
-      displayName: 'AlertId';
+    acknowledgedBy: {
+      displayName: 'AcknowledgedBy';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    alertSeverity: {
+      displayName: 'AlertSeverity';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    caseId: {
-      displayName: 'CaseId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -34,6 +40,12 @@ export namespace acknowledgeAlert {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -50,11 +62,11 @@ export namespace acknowledgeAlert {
     isAcknowledged: {
       displayName: 'IsAcknowledged';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    observationId: {
-      displayName: 'ObservationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -62,20 +74,20 @@ export namespace acknowledgeAlert {
     raisedAt: {
       displayName: 'RaisedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    severity: {
-      displayName: 'Severity';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    triggerScore: {
-      displayName: 'TriggerScore';
+    triggeringObservationId: {
+      displayName: 'TriggeringObservationId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace acknowledgeAlert {
   };
 
   /**
-   * Marks an alert as acknowledged by an operator for triage.
+   * Acknowledge a raised alert, recording the operator identity and timestamp.
    */
   export interface Params {
-    readonly alertId: ActionParam.PrimitiveType<'string'>;
+    readonly acknowledgedBy?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly caseId: ActionParam.PrimitiveType<'string'>;
+    readonly alertSeverity: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAcknowledged?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isAcknowledged: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly observationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly raisedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly raisedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly severity: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly triggerScore: ActionParam.PrimitiveType<'double'>;
+    readonly triggeringObservationId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace acknowledgeAlert {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an alert as acknowledged by an operator for triage.
+     * Acknowledge a raised alert, recording the operator identity and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: acknowledgeAlert.Params,
@@ -140,30 +156,32 @@ export namespace acknowledgeAlert {
 }
 
 /**
- * Marks an alert as acknowledged by an operator for triage.
+ * Acknowledge a raised alert, recording the operator identity and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} alertId
- * @param {ActionParam.PrimitiveType<"string">} caseId
+ * @param {ActionParam.PrimitiveType<"string">} [acknowledgedBy]
+ * @param {ActionParam.PrimitiveType<"string">} alertSeverity
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAcknowledged]
- * @param {ActionParam.PrimitiveType<"string">} [observationId]
- * @param {ActionParam.PrimitiveType<"timestamp">} [raisedAt]
- * @param {ActionParam.PrimitiveType<"string">} severity
- * @param {ActionParam.PrimitiveType<"double">} triggerScore
+ * @param {ActionParam.PrimitiveType<"boolean">} isAcknowledged
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} raisedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [triggeringObservationId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface acknowledgeAlert extends ActionDefinition<acknowledgeAlert.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'acknowledgeAlert';
-    description: 'Marks an alert as acknowledged by an operator for triage.';
+    description: 'Acknowledge a raised alert, recording the operator identity and timestamp.';
     displayName: 'Acknowledge Alert';
     modifiedEntities: {
       Alert: {

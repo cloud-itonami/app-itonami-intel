@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Observation } from './Observation.js';
+import type { FusionCase } from './FusionCase.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,37 +17,45 @@ import type {
 
 export namespace Alert {
   export type PropertyKeys =
-    | 'alertId'
-    | 'caseId'
+    | 'acknowledgedBy'
+    | 'alertSeverity'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isAcknowledged'
-    | 'observationId'
+    | 'ontologyVerificationState'
     | 'raisedAt'
-    | 'severity'
-    | 'triggerScore'
+    | 'repositoryAnchorId'
+    | 'triggeringObservationId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observation: $SingleLinkAccessor<Observation>;
+    readonly fusionCase: $SingleLinkAccessor<FusionCase>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AlertId'
+     *   display name: 'AcknowledgedBy'
      */
-    readonly alertId: $PropType['string'];
+    readonly acknowledgedBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'AlertSeverity'
      */
-    readonly caseId: $PropType['string'] | undefined;
+    readonly alertSeverity: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +68,12 @@ export namespace Alert {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,9 +95,9 @@ export namespace Alert {
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observationId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +107,15 @@ export namespace Alert {
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriggerScore'
+     *   display name: 'TriggeringObservationId'
      */
-    readonly triggerScore: $PropType['double'] | undefined;
+    readonly triggeringObservationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +149,16 @@ export interface Alert extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Alert';
-  primaryKeyApiName: 'alertId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Alert.ObjectSet;
     props: Alert.Props;
     linksType: Alert.Links;
     strictProps: Alert.StrictProps;
-    requiredProps: 'alertId';
+    requiredProps: 'entityId';
     apiName: 'Alert';
-    description: 'An alert generated from observations exceeding a fusion score threshold, requiring operator attention.';
+    description: 'An alert raised when pipeline conditions meet threshold criteria, requiring operator acknowledgment.';
     displayName: 'Alert';
     icon: {
       type: 'blueprint';
@@ -153,30 +167,36 @@ export interface Alert extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observation: $ObjectMetadata.Link<Observation, false>;
+      fusionCase: $ObjectMetadata.Link<FusionCase, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'alertId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AlertId'
+       *   display name: 'AcknowledgedBy'
        */
-      alertId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      acknowledgedBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'AlertSeverity'
        */
-      caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      alertSeverity: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,6 +209,12 @@ export interface Alert extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +236,9 @@ export interface Alert extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
+       *   display name: 'OntologyVerificationState'
        */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +248,15 @@ export interface Alert extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'RepositoryAnchorId'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriggerScore'
+       *   display name: 'TriggeringObservationId'
        */
-      triggerScore: $PropertyDef<'double', 'nullable', 'single'>;
+      triggeringObservationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +272,7 @@ export interface Alert extends $ObjectTypeDefinition {
     };
     rid: 'ri.Alert';
     status: 'ACTIVE';
-    titleProperty: 'alertId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +282,7 @@ export const Alert = {
   type: 'object',
   apiName: 'Alert',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'alertId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Alert',

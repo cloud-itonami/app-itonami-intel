@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IntelligenceSource } from './IntelligenceSource.js';
+import type { Observation } from './Observation.js';
 import type { PipelineRun } from './PipelineRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,21 +19,22 @@ import type {
 
 export namespace EvidenceRecord {
   export type PropertyKeys =
-    | 'confidenceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'evidenceId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ingestedAt'
-    | 'isVerified'
-    | 'normalizedPayload'
-    | 'runId'
-    | 'sourceId'
+    | 'ingestionTimestamp'
+    | 'normalizationScore'
+    | 'ontologyVerificationState'
+    | 'rawPayloadSizeBytes'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly observations: Observation.ObjectSet;
     readonly pipelineRun: $SingleLinkAccessor<PipelineRun>;
     readonly source: $SingleLinkAccessor<IntelligenceSource>;
   }
@@ -41,9 +43,9 @@ export namespace EvidenceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,9 +61,9 @@ export namespace EvidenceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceId'
+     *   display name: 'EntityId'
      */
-    readonly evidenceId: $PropType['string'];
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,33 +79,33 @@ export namespace EvidenceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IngestedAt'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'NormalizationScore'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly normalizationScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NormalizedPayload'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly normalizedPayload: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'RawPayloadSizeBytes'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly rawPayloadSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +139,16 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EvidenceRecord';
-  primaryKeyApiName: 'evidenceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EvidenceRecord.ObjectSet;
     props: EvidenceRecord.Props;
     linksType: EvidenceRecord.Links;
     strictProps: EvidenceRecord.StrictProps;
-    requiredProps: 'evidenceId';
+    requiredProps: 'entityId';
     apiName: 'EvidenceRecord';
-    description: 'A normalized evidence artifact ingested from an intelligence source into the evidence graph.';
+    description: 'A normalized evidence artifact ingested from an intelligence source, bound to a validation digest for admission control.';
     displayName: 'Evidence Record';
     icon: {
       type: 'blueprint';
@@ -155,25 +157,26 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      observations: $ObjectMetadata.Link<Observation, true>;
       pipelineRun: $ObjectMetadata.Link<PipelineRun, false>;
       source: $ObjectMetadata.Link<IntelligenceSource, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'evidenceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +192,9 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceId'
+       *   display name: 'EntityId'
        */
-      evidenceId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +210,33 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestedAt'
+       *   display name: 'IngestionTimestamp'
        */
-      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'NormalizationScore'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      normalizationScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NormalizedPayload'
+       *   display name: 'OntologyVerificationState'
        */
-      normalizedPayload: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'RawPayloadSizeBytes'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      rawPayloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +252,7 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.EvidenceRecord';
     status: 'ACTIVE';
-    titleProperty: 'evidenceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +262,7 @@ export const EvidenceRecord = {
   type: 'object',
   apiName: 'EvidenceRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'evidenceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EvidenceRecord',

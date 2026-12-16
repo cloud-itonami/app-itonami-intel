@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerIntelSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    accessLevel: {
+      displayName: 'AccessLevel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     analyticLens: {
       displayName: 'AnalyticLens';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    caseId: {
-      displayName: 'CaseId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,6 +47,12 @@ export namespace registerIntelSource {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,26 +65,32 @@ export namespace registerIntelSource {
       nullable: false;
       type: 'string';
     };
-    isLawful: {
-      displayName: 'IsLawful';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    sourceFamily: {
-      displayName: 'SourceFamily';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    sourceId: {
-      displayName: 'SourceId';
+    sourceFamily: {
+      displayName: 'SourceFamily';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,12 +110,14 @@ export namespace registerIntelSource {
   };
 
   /**
-   * Registers a new intelligence source with source_family, collection_method, and analytic_lens classification.
+   * Register a new intelligence collection source with source_family, collection_method, and analytic_lens classification.
    */
   export interface Params {
+    readonly accessLevel?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly analyticLens: ActionParam.PrimitiveType<'string'>;
 
-    readonly caseId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly collectionMethod: ActionParam.PrimitiveType<'string'>;
 
@@ -105,17 +125,21 @@ export namespace registerIntelSource {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLawful?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceFamily: ActionParam.PrimitiveType<'string'>;
-
-    readonly sourceId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace registerIntelSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new intelligence source with source_family, collection_method, and analytic_lens classification.
+     * Register a new intelligence collection source with source_family, collection_method, and analytic_lens classification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerIntelSource.Params,
@@ -140,30 +164,33 @@ export namespace registerIntelSource {
 }
 
 /**
- * Registers a new intelligence source with source_family, collection_method, and analytic_lens classification.
+ * Register a new intelligence collection source with source_family, collection_method, and analytic_lens classification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [accessLevel]
  * @param {ActionParam.PrimitiveType<"string">} analyticLens
- * @param {ActionParam.PrimitiveType<"string">} [caseId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} collectionMethod
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLawful]
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceFamily
- * @param {ActionParam.PrimitiveType<"string">} sourceId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerIntelSource extends ActionDefinition<registerIntelSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerIntelSource';
-    description: 'Registers a new intelligence source with source_family, collection_method, and analytic_lens classification.';
+    description: 'Register a new intelligence collection source with source_family, collection_method, and analytic_lens classification.';
     displayName: 'Register Intelligence Source';
     modifiedEntities: {
       IntelligenceSource: {
