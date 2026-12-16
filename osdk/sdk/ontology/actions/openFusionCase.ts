@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace openFusionCase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    caseId: {
-      displayName: 'CaseId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    caseTitle: {
+      displayName: 'CaseTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    closedAt: {
-      displayName: 'ClosedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,16 +35,40 @@ export namespace openFusionCase {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    fusionConfidence: {
+      displayName: 'FusionConfidence';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    isClassified: {
+      displayName: 'IsClassified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     openedAt: {
@@ -59,14 +83,14 @@ export namespace openFusionCase {
       nullable: false;
       type: 'integer';
     };
-    status: {
-      displayName: 'Status';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    title: {
-      displayName: 'Title';
+    status: {
+      displayName: 'Status';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +110,36 @@ export namespace openFusionCase {
   };
 
   /**
-   * Opens a new multi-INT correlation case for evidence aggregation and scoring.
+   * Open a new multi-INT fusion case for correlation and scoring of observations.
    */
   export interface Params {
-    readonly caseId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly caseTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly fusionConfidence?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly isClassified?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly openedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly priority: ActionParam.PrimitiveType<'integer'>;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace openFusionCase {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Opens a new multi-INT correlation case for evidence aggregation and scoring.
+     * Open a new multi-INT fusion case for correlation and scoring of observations.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: openFusionCase.Params,
@@ -132,29 +164,33 @@ export namespace openFusionCase {
 }
 
 /**
- * Opens a new multi-INT correlation case for evidence aggregation and scoring.
+ * Open a new multi-INT fusion case for correlation and scoring of observations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} caseId
- * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} caseTitle
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"double">} [fusionConfidence]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isClassified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
  * @param {ActionParam.PrimitiveType<"integer">} priority
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} status
- * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface openFusionCase extends ActionDefinition<openFusionCase.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'openFusionCase';
-    description: 'Opens a new multi-INT correlation case for evidence aggregation and scoring.';
+    description: 'Open a new multi-INT fusion case for correlation and scoring of observations.';
     displayName: 'Open Fusion Case';
     modifiedEntities: {
       FusionCase: {

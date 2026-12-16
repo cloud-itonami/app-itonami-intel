@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-intel
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.intelfusionpipeline.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-intel")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "260312-intel-spinapp-design.md")
+    (:md/role :doc)
+    (:md/bytes 8408)
+    (:md/sha256 "24c5c1553455531fda3555a6d8cc1cc84c00268f5ef2436934486a47f7a271de"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "260329-intel-inference-coverage-design.md")
+    (:md/role :doc)
+    (:md/bytes 20033)
+    (:md/sha256 "c28f54935751d9a18736b76381ebbd6cca505c2038d29c72817468272b087c28"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 11331)
+    (:md/sha256 "4d19c45fe054c7a9eab1213f043691316b9d1b983017c0393223dd6d9ff71de2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2060)
+    (:md/sha256 "2d1835dfc575383cc8e5e7c6b12a75106c4e4c7cc09c2d666f6d5a849db93eed"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "appview/etzhayyim-wasm-intel-i7n73l0x/README.md")
+    (:md/role :readme)
+    (:md/bytes 1432)
+    (:md/sha256 "6ae5625f39ab77f22f13248e198523ef56d9d5644d40f6128db5011a96804afa"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 10925)
+    (:md/sha256 "83bf854935e927858a7ea712f9b38326aed56775df76518dce8a60ca83274d27"))
+
+)

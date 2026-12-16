@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Observation } from './Observation.js';
-import type { IntelligenceSource } from './IntelligenceSource.js';
+import type { Alert } from './Alert.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,41 @@ import type {
 
 export namespace FusionCase {
   export type PropertyKeys =
-    | 'caseId'
-    | 'closedAt'
+    | 'canonicalTargetId'
+    | 'caseTitle'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'fusionConfidence'
     | 'governanceStatus'
+    | 'isClassified'
+    | 'ontologyVerificationState'
     | 'openedAt'
     | 'priority'
+    | 'repositoryAnchorId'
     | 'status'
-    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observations: Observation.ObjectSet;
-    readonly referencedSources: IntelligenceSource.ObjectSet;
+    readonly alerts: Alert.ObjectSet;
+    readonly observation: $SingleLinkAccessor<Observation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly caseId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClosedAt'
+     *   display name: 'CaseTitle'
      */
-    readonly closedAt: $PropType['timestamp'] | undefined;
+    readonly caseTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,15 +68,39 @@ export namespace FusionCase {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'FusionConfidence'
+     */
+    readonly fusionConfidence: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsClassified'
+     */
+    readonly isClassified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +116,15 @@ export namespace FusionCase {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'Status'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +158,16 @@ export interface FusionCase extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FusionCase';
-  primaryKeyApiName: 'caseId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FusionCase.ObjectSet;
     props: FusionCase.Props;
     linksType: FusionCase.Links;
     strictProps: FusionCase.StrictProps;
-    requiredProps: 'caseId';
+    requiredProps: 'entityId';
     apiName: 'FusionCase';
-    description: 'A multi-INT correlation case that aggregates evidence records and produces scored projections.';
+    description: 'A multi-INT correlation case that aggregates observations and evidence into a unified analytic product.';
     displayName: 'Fusion Case';
     icon: {
       type: 'blueprint';
@@ -148,31 +176,31 @@ export interface FusionCase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observations: $ObjectMetadata.Link<Observation, true>;
-      referencedSources: $ObjectMetadata.Link<IntelligenceSource, true>;
+      alerts: $ObjectMetadata.Link<Alert, true>;
+      observation: $ObjectMetadata.Link<Observation, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'caseId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'CanonicalTargetId'
        */
-      caseId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClosedAt'
+       *   display name: 'CaseTitle'
        */
-      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      caseTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,15 +216,39 @@ export interface FusionCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'FusionConfidence'
+       */
+      fusionConfidence: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsClassified'
+       */
+      isClassified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +264,15 @@ export interface FusionCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'Status'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +288,7 @@ export interface FusionCase extends $ObjectTypeDefinition {
     };
     rid: 'ri.FusionCase';
     status: 'ACTIVE';
-    titleProperty: 'caseId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +298,7 @@ export const FusionCase = {
   type: 'object',
   apiName: 'FusionCase',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'caseId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FusionCase',

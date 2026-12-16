@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EvidenceRecord } from './EvidenceRecord.js';
-import type { FusionCase } from './FusionCase.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +19,36 @@ import type {
 
 export namespace IntelligenceSource {
   export type PropertyKeys =
+    | 'accessLevel'
     | 'analyticLens'
-    | 'caseId'
+    | 'canonicalTargetId'
     | 'collectionMethod'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLawful'
-    | 'registeredAt'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'sourceFamily'
-    | 'sourceId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly case: $SingleLinkAccessor<FusionCase>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly evidenceRecords: EvidenceRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AccessLevel'
+     */
+    readonly accessLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,9 +58,9 @@ export namespace IntelligenceSource {
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly caseId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,6 +82,12 @@ export namespace IntelligenceSource {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -83,27 +100,33 @@ export namespace IntelligenceSource {
     /**
      *   property status: active
      *
-     *   display name: 'IsLawful'
+     *   display name: 'IsActive'
      */
-    readonly isLawful: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SourceFamily'
      */
     readonly sourceFamily: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceId'
-     */
-    readonly sourceId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -137,14 +160,14 @@ export interface IntelligenceSource extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IntelligenceSource';
-  primaryKeyApiName: 'sourceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IntelligenceSource.ObjectSet;
     props: IntelligenceSource.Props;
     linksType: IntelligenceSource.Links;
     strictProps: IntelligenceSource.StrictProps;
-    requiredProps: 'sourceId';
+    requiredProps: 'entityId';
     apiName: 'IntelligenceSource';
     description: 'A registered intelligence collection source classified by source_family, collection_method, and analytic_lens axes.';
     displayName: 'Intelligence Source';
@@ -155,19 +178,26 @@ export interface IntelligenceSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      case: $ObjectMetadata.Link<FusionCase, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       evidenceRecords: $ObjectMetadata.Link<EvidenceRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sourceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AccessLevel'
+       */
+      accessLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,9 +207,9 @@ export interface IntelligenceSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'CanonicalTargetId'
        */
-      caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,6 +231,12 @@ export interface IntelligenceSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -213,27 +249,33 @@ export interface IntelligenceSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLawful'
+       *   display name: 'IsActive'
        */
-      isLawful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SourceFamily'
        */
       sourceFamily: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceId'
-       */
-      sourceId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +291,7 @@ export interface IntelligenceSource extends $ObjectTypeDefinition {
     };
     rid: 'ri.IntelligenceSource';
     status: 'ACTIVE';
-    titleProperty: 'sourceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +301,7 @@ export const IntelligenceSource = {
   type: 'object',
   apiName: 'IntelligenceSource',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sourceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IntelligenceSource',

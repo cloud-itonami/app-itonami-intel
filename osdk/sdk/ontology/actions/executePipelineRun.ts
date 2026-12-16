@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executePipelineRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     createdAt: {
@@ -23,17 +29,23 @@ export namespace executePipelineRun {
       nullable: false;
       type: 'timestamp';
     };
+    durationSeconds: {
+      displayName: 'DurationSeconds';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    evidenceProduced: {
-      displayName: 'EvidenceProduced';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,29 +59,41 @@ export namespace executePipelineRun {
       nullable: false;
       type: 'string';
     };
-    runId: {
-      displayName: 'RunId';
+    isSuccessful: {
+      displayName: 'IsSuccessful';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordsProcessed: {
+      displayName: 'RecordsProcessed';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runStatus: {
+      displayName: 'RunStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    sourcesProcessed: {
-      displayName: 'SourcesProcessed';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +110,36 @@ export namespace executePipelineRun {
   };
 
   /**
-   * Initiates a new pipeline run across source connectors and evidence normalization stages.
+   * Initiate a new fusion pipeline run to process queued evidence records through ingestion and projection stages.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly durationSeconds?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evidenceProduced: ActionParam.PrimitiveType<'integer'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly runId: ActionParam.PrimitiveType<'string'>;
+    readonly isSuccessful?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourcesProcessed: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly recordsProcessed?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace executePipelineRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new pipeline run across source connectors and evidence normalization stages.
+     * Initiate a new fusion pipeline run to process queued evidence records through ingestion and projection stages.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executePipelineRun.Params,
@@ -132,29 +164,33 @@ export namespace executePipelineRun {
 }
 
 /**
- * Initiates a new pipeline run across source connectors and evidence normalization stages.
+ * Initiate a new fusion pipeline run to process queued evidence records through ingestion and projection stages.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} [durationSeconds]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} evidenceProduced
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} runId
- * @param {ActionParam.PrimitiveType<"integer">} sourcesProcessed
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
- * @param {ActionParam.PrimitiveType<"string">} status
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSuccessful]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [recordsProcessed]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} runStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executePipelineRun extends ActionDefinition<executePipelineRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executePipelineRun';
-    description: 'Initiates a new pipeline run across source connectors and evidence normalization stages.';
+    description: 'Initiate a new fusion pipeline run to process queued evidence records through ingestion and projection stages.';
     displayName: 'Execute Pipeline Run';
     modifiedEntities: {
       PipelineRun: {

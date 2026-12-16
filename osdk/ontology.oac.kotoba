@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamiintelfusion.ontology
+(ontology cloud.itonami.intelfusionpipeline.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-intel")
-  (:iri-base "https://itonami.cloud/ns/itonami-intel-fusion#")
+  (:iri-base "https://itonami.cloud/ns/intel-fusion-pipeline#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-intel-fusion/IntelligenceSource
+  (class :intel-fusion-pipeline/IntelligenceSource
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-intel-fusion/DomainGovernedArtifact])
-    (:primary-key :itonami-intel-fusion/sourceId)
-    (:required [:itonami-intel-fusion/sourceId :itonami-intel-fusion/sourceFamily :itonami-intel-fusion/collectionMethod :itonami-intel-fusion/analyticLens :itonami-intel-fusion/isLawful :itonami-intel-fusion/registeredAt :itonami-intel-fusion/caseId])
-    (:invariant "A source must have exactly one sourceFamily from the Core 5 or Derived families list.")
-    (:meaning "Classifies intelligence sources by their INT discipline family along the source_family axis."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :intel-fusion-pipeline/entityId)
+    (:required [:intel-fusion-pipeline/entityId :intel-fusion-pipeline/sourceFamily :intel-fusion-pipeline/collectionMethod :intel-fusion-pipeline/analyticLens :intel-fusion-pipeline/registrationTimestamp :intel-fusion-pipeline/isActive :intel-fusion-pipeline/accessLevel])
+    (:invariant "An IntelligenceSource must have a valid accessLevel and isActive=true before any EvidenceRecord can be ingested from it.")
+    (:meaning "governance"))
 
-  (class :itonami-intel-fusion/EvidenceRecord
+  (class :intel-fusion-pipeline/EvidenceRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-intel-fusion/DomainGovernedArtifact])
-    (:primary-key :itonami-intel-fusion/evidenceId)
-    (:required [:itonami-intel-fusion/evidenceId :itonami-intel-fusion/sourceId :itonami-intel-fusion/normalizedPayload :itonami-intel-fusion/confidenceScore :itonami-intel-fusion/ingestedAt :itonami-intel-fusion/isVerified :itonami-intel-fusion/runId])
-    (:invariant "Evidence confidenceScore must be in range [0.0, 1.0] and isVerified must be false until fusion completes.")
-    (:meaning "Normalizes raw ingested data into Arrow schema format with confidence scoring."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :intel-fusion-pipeline/entityId)
+    (:required [:intel-fusion-pipeline/entityId :intel-fusion-pipeline/ingestionTimestamp :intel-fusion-pipeline/rawPayloadSizeBytes :intel-fusion-pipeline/normalizationScore])
+    (:invariant "An EvidenceRecord's validationDigest must be a SHA-256 hash computed at ingestion time and cannot be modified after creation.")
+    (:meaning "integrity"))
 
-  (class :itonami-intel-fusion/FusionCase
+  (class :intel-fusion-pipeline/Observation
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-intel-fusion/DomainGovernedArtifact])
-    (:primary-key :itonami-intel-fusion/caseId)
-    (:required [:itonami-intel-fusion/caseId :itonami-intel-fusion/title :itonami-intel-fusion/status :itonami-intel-fusion/priority :itonami-intel-fusion/openedAt :itonami-intel-fusion/closedAt])
-    (:invariant "An Observation score must be non-negative and the parent case must be in open status.")
-    (:meaning "Correlates multi-INT evidence into scored observations and projections."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :intel-fusion-pipeline/entityId)
+    (:required [:intel-fusion-pipeline/entityId :intel-fusion-pipeline/observationText :intel-fusion-pipeline/confidenceScore :intel-fusion-pipeline/observedAt :intel-fusion-pipeline/isCorroborated :intel-fusion-pipeline/geospatialLatitude :intel-fusion-pipeline/geospatialLongitude])
+    (:invariant "An Observation with isCorroborated=true must be linked to at least two distinct EvidenceRecords from different IntelligenceSources.")
+    (:meaning "analytic"))
 
-  (class :itonami-intel-fusion/Observation
+  (class :intel-fusion-pipeline/FusionCase
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-intel-fusion/DomainGovernedArtifact])
-    (:primary-key :itonami-intel-fusion/observationId)
-    (:required [:itonami-intel-fusion/observationId :itonami-intel-fusion/caseId :itonami-intel-fusion/analyticLens :itonami-intel-fusion/score :itonami-intel-fusion/observedAt :itonami-intel-fusion/isActionable])
-    (:invariant "An Alert triggerScore must be greater than or equal to the configured threshold for its severity level.")
-    (:meaning "Determines when observations trigger alerts based on fusion score thresholds."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :intel-fusion-pipeline/entityId)
+    (:required [:intel-fusion-pipeline/entityId :intel-fusion-pipeline/caseTitle :intel-fusion-pipeline/status :intel-fusion-pipeline/priority :intel-fusion-pipeline/openedAt :intel-fusion-pipeline/fusionConfidence :intel-fusion-pipeline/isClassified])
+    (:invariant "A FusionCase cannot transition to status=closed while any associated Alert has isAcknowledged=false.")
+    (:meaning "workflow"))
 
-  (class :itonami-intel-fusion/Alert
+  (class :intel-fusion-pipeline/Alert
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-intel-fusion/DomainGovernedArtifact])
-    (:primary-key :itonami-intel-fusion/alertId)
-    (:required [:itonami-intel-fusion/alertId :itonami-intel-fusion/caseId :itonami-intel-fusion/severity :itonami-intel-fusion/triggerScore :itonami-intel-fusion/raisedAt :itonami-intel-fusion/isAcknowledged :itonami-intel-fusion/observationId])
-    (:invariant "An IntelligenceSource with isLawful=false must not have any associated EvidenceRecord.")
-    (:meaning "Enforces that only lawful and consented data collection flows are permitted."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :intel-fusion-pipeline/entityId)
+    (:required [:intel-fusion-pipeline/entityId :intel-fusion-pipeline/alertSeverity :intel-fusion-pipeline/raisedAt :intel-fusion-pipeline/isAcknowledged :intel-fusion-pipeline/acknowledgedBy :intel-fusion-pipeline/triggeringObservationId])
+    (:invariant "A PipelineRun with runStatus=completed must have recordsProcessed > 0 and durationSeconds > 0.")
+    (:meaning "operational"))
 
-  (class :itonami-intel-fusion/PipelineRun
+  (class :intel-fusion-pipeline/PipelineRun
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-intel-fusion/DomainGovernedArtifact])
-    (:primary-key :itonami-intel-fusion/runId)
-    (:required [:itonami-intel-fusion/runId :itonami-intel-fusion/status :itonami-intel-fusion/sourcesProcessed :itonami-intel-fusion/evidenceProduced :itonami-intel-fusion/startedAt :itonami-intel-fusion/completedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A single execution of the intel-fusion pipeline across source connectors and evidence normalization stages."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :intel-fusion-pipeline/entityId)
+    (:required [:intel-fusion-pipeline/entityId :intel-fusion-pipeline/runStatus :intel-fusion-pipeline/startedAt :intel-fusion-pipeline/completedAt :intel-fusion-pipeline/recordsProcessed :intel-fusion-pipeline/durationSeconds :intel-fusion-pipeline/isSuccessful])
+    (:invariant "An EvidenceRecord with egressPermitted=false must not be linked to any FusionCase with isClassified=false.")
+    (:meaning "security"))
 
-  (relation :itonami-intel-fusion/sourceProvidesEvidence
-    (:from :itonami-intel-fusion/IntelligenceSource)
-    (:to :itonami-intel-fusion/EvidenceRecord)
-    (:foreign-key :itonami-intel-fusion/sourceId))
+  (relation :intel-fusion-pipeline/sourceProvidesEvidence
+    (:from :intel-fusion-pipeline/IntelligenceSource)
+    (:to :intel-fusion-pipeline/EvidenceRecord)
+    (:foreign-key :intel-fusion-pipeline/entityId))
 
-  (relation :itonami-intel-fusion/caseContainsObservation
-    (:from :itonami-intel-fusion/FusionCase)
-    (:to :itonami-intel-fusion/Observation)
-    (:foreign-key :itonami-intel-fusion/caseId))
+  (relation :intel-fusion-pipeline/evidenceYieldsObservation
+    (:from :intel-fusion-pipeline/EvidenceRecord)
+    (:to :intel-fusion-pipeline/Observation)
+    (:foreign-key :intel-fusion-pipeline/entityId))
 
-  (relation :itonami-intel-fusion/observationTriggersAlert
-    (:from :itonami-intel-fusion/Observation)
-    (:to :itonami-intel-fusion/Alert)
-    (:foreign-key :itonami-intel-fusion/observationId))
+  (relation :intel-fusion-pipeline/observationFeedsFusionCase
+    (:from :intel-fusion-pipeline/Observation)
+    (:to :intel-fusion-pipeline/FusionCase)
+    (:foreign-key :intel-fusion-pipeline/entityId))
 
-  (relation :itonami-intel-fusion/pipelineRunIngestsEvidence
-    (:from :itonami-intel-fusion/PipelineRun)
-    (:to :itonami-intel-fusion/EvidenceRecord)
-    (:foreign-key :itonami-intel-fusion/runId))
+  (relation :intel-fusion-pipeline/fusionCaseTriggersAlert
+    (:from :intel-fusion-pipeline/FusionCase)
+    (:to :intel-fusion-pipeline/Alert)
+    (:foreign-key :intel-fusion-pipeline/entityId))
 
-  (relation :itonami-intel-fusion/caseReferencesSource
-    (:from :itonami-intel-fusion/FusionCase)
-    (:to :itonami-intel-fusion/IntelligenceSource)
-    (:foreign-key :itonami-intel-fusion/caseId))
+  (relation :intel-fusion-pipeline/pipelineRunProcessesEvidence
+    (:from :intel-fusion-pipeline/PipelineRun)
+    (:to :intel-fusion-pipeline/EvidenceRecord)
+    (:foreign-key :intel-fusion-pipeline/entityId))
 
-  (action :itonami-intel-fusion/register-intel-source
-    (:target :itonami-intel-fusion/IntelligenceSource)
+  (cross-relation :intel-fusion-pipeline/intelFusionPipelineToRepositoryAnchor
+    (:from :intel-fusion-pipeline/IntelligenceSource)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :intel-fusion-pipeline/repositoryAnchorId))
+
+  (cross-relation :intel-fusion-pipeline/intelFusionPipelineToCanonicalParent
+    (:from :intel-fusion-pipeline/IntelligenceSource)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :intel-fusion-pipeline/canonicalTargetId))
+
+  (action :intel-fusion-pipeline/register-intel-source
+    (:target :intel-fusion-pipeline/IntelligenceSource)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new intelligence source with source_family, collection_method, and analytic_lens classification."))
+    (:meaning "Register a new intelligence collection source with source_family, collection_method, and analytic_lens classification."))
 
-  (action :itonami-intel-fusion/ingest-evidence-record
-    (:target :itonami-intel-fusion/EvidenceRecord)
+  (action :intel-fusion-pipeline/ingest-evidence-record
+    (:target :intel-fusion-pipeline/EvidenceRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Ingests a normalized evidence artifact from a source into the evidence graph."))
+    (:meaning "Ingest a raw evidence artifact, compute validation digest, and bind to source for admission control."))
 
-  (action :itonami-intel-fusion/open-fusion-case
-    (:target :itonami-intel-fusion/FusionCase)
+  (action :intel-fusion-pipeline/open-fusion-case
+    (:target :intel-fusion-pipeline/FusionCase)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Opens a new multi-INT correlation case for evidence aggregation and scoring."))
+    (:meaning "Open a new multi-INT fusion case for correlation and scoring of observations."))
 
-  (action :itonami-intel-fusion/raise-alert
-    (:target :itonami-intel-fusion/Alert)
+  (action :intel-fusion-pipeline/raise-alert
+    (:target :intel-fusion-pipeline/Alert)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Generates an alert from an observation when the fusion score exceeds the configured threshold."))
+    (:meaning "Raise an alert when pipeline conditions meet threshold criteria requiring operator attention."))
 
-  (action :itonami-intel-fusion/execute-pipeline-run
-    (:target :itonami-intel-fusion/PipelineRun)
+  (action :intel-fusion-pipeline/execute-pipeline-run
+    (:target :intel-fusion-pipeline/PipelineRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new pipeline run across source connectors and evidence normalization stages."))
+    (:meaning "Initiate a new fusion pipeline run to process queued evidence records through ingestion and projection stages."))
 
-  (action :itonami-intel-fusion/acknowledge-alert
-    (:target :itonami-intel-fusion/Alert)
+  (action :intel-fusion-pipeline/acknowledge-alert
+    (:target :intel-fusion-pipeline/Alert)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an alert as acknowledged by an operator for triage."))
+    (:meaning "Acknowledge a raised alert, recording the operator identity and timestamp."))
 
 )

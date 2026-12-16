@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-intel under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -85,21 +129,24 @@ export const objIntelligenceSource = defineObject({
   displayName: "Intelligence Source",
   pluralDisplayName: "Intelligence Sources",
   description: "A registered intelligence collection source classified by source_family, collection_method, and analytic_lens axes.",
-  primaryKeyPropertyApiName: "sourceId",
-  titlePropertyApiName: "sourceId",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    sourceId: str(),
+    entityId: str(),
     sourceFamily: str(),
     collectionMethod: str(),
     analyticLens: str(),
-    isLawful: bool(),
-    registeredAt: ts(),
-    caseId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    isActive: bool(),
+    accessLevel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,46 +156,22 @@ export const objEvidenceRecord = defineObject({
   apiName: "EvidenceRecord",
   displayName: "Evidence Record",
   pluralDisplayName: "Evidence Records",
-  description: "A normalized evidence artifact ingested from an intelligence source into the evidence graph.",
-  primaryKeyPropertyApiName: "evidenceId",
-  titlePropertyApiName: "evidenceId",
+  description: "A normalized evidence artifact ingested from an intelligence source, bound to a validation digest for admission control.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    evidenceId: str(),
-    sourceId: str(),
-    normalizedPayload: str(),
-    confidenceScore: dbl(),
-    ingestedAt: ts(),
-    isVerified: bool(),
-    runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFusionCase = defineObject({
-  apiName: "FusionCase",
-  displayName: "Fusion Case",
-  pluralDisplayName: "Fusion Cases",
-  description: "A multi-INT correlation case that aggregates evidence records and produces scored projections.",
-  primaryKeyPropertyApiName: "caseId",
-  titlePropertyApiName: "caseId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    caseId: str(),
-    title: str(),
-    status: str(),
-    priority: int(),
-    openedAt: ts(),
-    closedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    ingestionTimestamp: ts(),
+    rawPayloadSizeBytes: int(),
+    normalizationScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,21 +181,53 @@ export const objObservation = defineObject({
   apiName: "Observation",
   displayName: "Observation",
   pluralDisplayName: "Observations",
-  description: "A single observation derived from evidence within a fusion case, scored and projected for analysis.",
-  primaryKeyPropertyApiName: "observationId",
-  titlePropertyApiName: "observationId",
+  description: "A single observation derived from evidence, representing a discrete factual finding within the intelligence graph.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    observationId: str(),
-    caseId: str(),
-    analyticLens: str(),
-    score: dbl(),
+    entityId: str(),
+    observationText: str(),
+    confidenceScore: dbl(),
     observedAt: ts(),
-    isActionable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCorroborated: bool(),
+    geospatialLatitude: dbl(),
+    geospatialLongitude: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objFusionCase = defineObject({
+  apiName: "FusionCase",
+  displayName: "Fusion Case",
+  pluralDisplayName: "Fusion Cases",
+  description: "A multi-INT correlation case that aggregates observations and evidence into a unified analytic product.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    caseTitle: str(),
+    status: str(),
+    priority: int(),
+    openedAt: ts(),
+    fusionConfidence: dbl(),
+    isClassified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,22 +237,24 @@ export const objAlert = defineObject({
   apiName: "Alert",
   displayName: "Alert",
   pluralDisplayName: "Alerts",
-  description: "An alert generated from observations exceeding a fusion score threshold, requiring operator attention.",
-  primaryKeyPropertyApiName: "alertId",
-  titlePropertyApiName: "alertId",
+  description: "An alert raised when pipeline conditions meet threshold criteria, requiring operator acknowledgment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    alertId: str(),
-    caseId: str(),
-    severity: str(),
-    triggerScore: dbl(),
+    entityId: str(),
+    alertSeverity: str(),
     raisedAt: ts(),
     isAcknowledged: bool(),
-    observationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    acknowledgedBy: str(),
+    triggeringObservationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,21 +264,25 @@ export const objPipelineRun = defineObject({
   apiName: "PipelineRun",
   displayName: "Pipeline Run",
   pluralDisplayName: "Pipeline Runs",
-  description: "A single execution of the intel-fusion pipeline across source connectors and evidence normalization stages.",
-  primaryKeyPropertyApiName: "runId",
-  titlePropertyApiName: "runId",
+  description: "A single execution of the fusion pipeline, tracking ingestion, processing, and projection stages.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    runId: str(),
-    status: str(),
-    sourcesProcessed: int(),
-    evidenceProduced: int(),
+    entityId: str(),
+    runStatus: str(),
     startedAt: ts(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    recordsProcessed: int(),
+    durationSeconds: dbl(),
+    isSuccessful: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -247,13 +308,13 @@ export const linkSourceProvidesEvidence = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "sourceId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCaseContainsObservation = defineLink({
-  apiName: "caseContainsObservation",
+export const linkEvidenceYieldsObservation = defineLink({
+  apiName: "evidenceYieldsObservation",
   one: {
-    object: objFusionCase,
+    object: objEvidenceRecord,
     metadata: {
       apiName: "observations",
       displayName: "observations",
@@ -264,19 +325,42 @@ export const linkCaseContainsObservation = defineLink({
   toMany: {
     object: objObservation,
     metadata: {
-      apiName: "case",
-      displayName: "case",
-      pluralDisplayName: "case",
+      apiName: "evidenceRecord",
+      displayName: "evidenceRecord",
+      pluralDisplayName: "evidenceRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "caseId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkObservationTriggersAlert = defineLink({
-  apiName: "observationTriggersAlert",
+export const linkObservationFeedsFusionCase = defineLink({
+  apiName: "observationFeedsFusionCase",
   one: {
     object: objObservation,
+    metadata: {
+      apiName: "fusionCases",
+      displayName: "fusionCases",
+      pluralDisplayName: "fusionCases",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFusionCase,
+    metadata: {
+      apiName: "observation",
+      displayName: "observation",
+      pluralDisplayName: "observation",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkFusionCaseTriggersAlert = defineLink({
+  apiName: "fusionCaseTriggersAlert",
+  one: {
+    object: objFusionCase,
     metadata: {
       apiName: "alerts",
       displayName: "alerts",
@@ -287,23 +371,23 @@ export const linkObservationTriggersAlert = defineLink({
   toMany: {
     object: objAlert,
     metadata: {
-      apiName: "observation",
-      displayName: "observation",
-      pluralDisplayName: "observation",
+      apiName: "fusionCase",
+      displayName: "fusionCase",
+      pluralDisplayName: "fusionCase",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "observationId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPipelineRunIngestsEvidence = defineLink({
-  apiName: "pipelineRunIngestsEvidence",
+export const linkPipelineRunProcessesEvidence = defineLink({
+  apiName: "pipelineRunProcessesEvidence",
   one: {
     object: objPipelineRun,
     metadata: {
-      apiName: "evidenceRecords",
-      displayName: "evidenceRecords",
-      pluralDisplayName: "evidenceRecords",
+      apiName: "processedEvidenceRecords",
+      displayName: "processedEvidenceRecords",
+      pluralDisplayName: "processedEvidenceRecords",
       visibility: "NORMAL",
     },
   },
@@ -316,40 +400,63 @@ export const linkPipelineRunIngestsEvidence = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "runId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCaseReferencesSource = defineLink({
-  apiName: "caseReferencesSource",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "intelFusionPipelineToRepositoryAnchor",
   one: {
-    object: objFusionCase,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "referencedSources",
-      displayName: "referencedSources",
-      pluralDisplayName: "referencedSources",
+      apiName: "intelFusionPipelineGovernedRecords",
+      displayName: "intelFusionPipelineGovernedRecords",
+      pluralDisplayName: "intelFusionPipelineGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIntelligenceSource,
     metadata: {
-      apiName: "case",
-      displayName: "case",
-      pluralDisplayName: "case",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "caseId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "intelFusionPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "intelFusionPipelineDomainItems",
+      displayName: "intelFusionPipelineDomainItems",
+      pluralDisplayName: "intelFusionPipelineDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIntelligenceSource,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterIntelSource = defineCreateObjectAction({
   objectType: objIntelligenceSource,
   apiName: "register-intel-source",
   displayName: "Register Intelligence Source",
-  description: "Registers a new intelligence source with source_family, collection_method, and analytic_lens classification.",
+  description: "Register a new intelligence collection source with source_family, collection_method, and analytic_lens classification.",
   status: "active",
   parameterConfiguration: {
-    sourceId: reqStr(),
+    entityId: reqStr(),
     sourceFamily: reqStr(),
     collectionMethod: reqStr(),
     analyticLens: reqStr(),
@@ -365,13 +472,13 @@ export const actionIngestEvidenceRecord = defineCreateObjectAction({
   objectType: objEvidenceRecord,
   apiName: "ingest-evidence-record",
   displayName: "Ingest Evidence Record",
-  description: "Ingests a normalized evidence artifact from a source into the evidence graph.",
+  description: "Ingest a raw evidence artifact, compute validation digest, and bind to source for admission control.",
   status: "active",
   parameterConfiguration: {
-    evidenceId: reqStr(),
-    sourceId: reqStr(),
-    normalizedPayload: reqStr(),
-    confidenceScore: reqDbl(),
+    entityId: reqStr(),
+    ingestionTimestamp: reqTs(),
+    rawPayloadSizeBytes: reqInt(),
+    normalizationScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -384,11 +491,11 @@ export const actionOpenFusionCase = defineCreateObjectAction({
   objectType: objFusionCase,
   apiName: "open-fusion-case",
   displayName: "Open Fusion Case",
-  description: "Opens a new multi-INT correlation case for evidence aggregation and scoring.",
+  description: "Open a new multi-INT fusion case for correlation and scoring of observations.",
   status: "active",
   parameterConfiguration: {
-    caseId: reqStr(),
-    title: reqStr(),
+    entityId: reqStr(),
+    caseTitle: reqStr(),
     status: reqStr(),
     priority: reqInt(),
     egressPermitted: reqBool(),
@@ -403,13 +510,13 @@ export const actionRaiseAlert = defineCreateObjectAction({
   objectType: objAlert,
   apiName: "raise-alert",
   displayName: "Raise Alert",
-  description: "Generates an alert from an observation when the fusion score exceeds the configured threshold.",
+  description: "Raise an alert when pipeline conditions meet threshold criteria requiring operator attention.",
   status: "active",
   parameterConfiguration: {
-    alertId: reqStr(),
-    caseId: reqStr(),
-    severity: reqStr(),
-    triggerScore: reqDbl(),
+    entityId: reqStr(),
+    alertSeverity: reqStr(),
+    raisedAt: reqTs(),
+    isAcknowledged: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -422,13 +529,13 @@ export const actionExecutePipelineRun = defineCreateObjectAction({
   objectType: objPipelineRun,
   apiName: "execute-pipeline-run",
   displayName: "Execute Pipeline Run",
-  description: "Initiates a new pipeline run across source connectors and evidence normalization stages.",
+  description: "Initiate a new fusion pipeline run to process queued evidence records through ingestion and projection stages.",
   status: "active",
   parameterConfiguration: {
-    runId: reqStr(),
-    status: reqStr(),
-    sourcesProcessed: reqInt(),
-    evidenceProduced: reqInt(),
+    entityId: reqStr(),
+    runStatus: reqStr(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -441,13 +548,13 @@ export const actionAcknowledgeAlert = defineCreateObjectAction({
   objectType: objAlert,
   apiName: "acknowledge-alert",
   displayName: "Acknowledge Alert",
-  description: "Marks an alert as acknowledged by an operator for triage.",
+  description: "Acknowledge a raised alert, recording the operator identity and timestamp.",
   status: "active",
   parameterConfiguration: {
-    alertId: reqStr(),
-    caseId: reqStr(),
-    severity: reqStr(),
-    triggerScore: reqDbl(),
+    entityId: reqStr(),
+    alertSeverity: reqStr(),
+    raisedAt: reqTs(),
+    isAcknowledged: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
